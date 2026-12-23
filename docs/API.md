@@ -887,8 +887,8 @@ prepared ──> submitted ──> confirmed
 
 ## Protected payments
 
-> **Planned, not implemented.** No route below exists yet. Field names and error codes are fixed by
-> the code when it merges; this section records the shape the work is aiming at.
+> **Partly implemented and off by default.** The seller record routes, order webhooks and rate limits
+> exist. No route that prepares or submits a protected payment call exists yet.
 
 Behind `PROTECTED_PAYMENTS_ENABLED` (web: `NEXT_PUBLIC_PROTECTED_PAYMENTS_ENABLED`), off by default.
 
@@ -919,15 +919,8 @@ Behind `PROTECTED_PAYMENTS_ENABLED` (web: `NEXT_PUBLIC_PROTECTED_PAYMENTS_ENABLE
 
 There is no dispute route and no arbiter in v1.
 
-### `GET /sellers/:address/record`
-
-Public, CORS `*`. Counts `paid`, `accepted`, `refunded`, `reclaimed`, `released`, the latest 10
-transactions behind each, `firstSeenAt`, `lastSeenAt` and the method text. Invalid address:
-`400 invalid_address`. No orders: `200` with zero counts.
-
-### `GET /sellers/:address/record/:kind?before=<eventId>&limit=50`
-
-Every transaction behind one count, newest first, `limit` at most 100.
+The public seller record routes (`GET /sellers/:address/record` and `/record/:kind`) are described in
+their own section of this file.
 
 ## `GET /links/:id/payments`
 
