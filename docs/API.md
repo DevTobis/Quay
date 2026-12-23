@@ -883,6 +883,50 @@ prepared ──> submitted ──> confirmed
 
 ---
 
+## Protected payments
+
+> **Planned, not implemented.** No route below exists yet. Field names and error codes are fixed by
+> the code when it merges; this section records the shape the work is aiming at.
+
+Behind `PROTECTED_PAYMENTS_ENABLED` (web: `NEXT_PUBLIC_PROTECTED_PAYMENTS_ENABLED`), off by default.
+
+### Order lifecycle
+
+```
+            pay
+             |
+             v
+  +------- Held -------+-----------------+
+  |          | accept  | refund (full)   | reclaim (after accept deadline)
+  |          v         v                 v
+  |      Accepted --> Refunded       Reclaimed
+  |          |
+  |          | confirm, or release (from release_at)
+  |          v
+  |       Released
+  +-- a partial refund keeps the order Held or Accepted
+```
+
+### Who signs what
+
+| Who | Actions |
+|---|---|
+| Buyer | pay, confirm, optionally reclaim |
+| Seller | accept, refund, optionally release |
+| Quay | nothing |
+
+There is no dispute route and no arbiter in v1.
+
+### `GET /sellers/:address/record`
+
+Public, CORS `*`. Counts `paid`, `accepted`, `refunded`, `reclaimed`, `released`, the latest 10
+transactions behind each, `firstSeenAt`, `lastSeenAt` and the method text. Invalid address:
+`400 invalid_address`. No orders: `200` with zero counts.
+
+### `GET /sellers/:address/record/:kind?before=<eventId>&limit=50`
+
+Every transaction behind one count, newest first, `limit` at most 100.
+
 ## `GET /links/:id/payments`
 
 The payments a refund can be made against.
